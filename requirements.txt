@@ -5,4 +5,5 @@ spylls==0.1.7
 faster-whisper==1.2.1
 ctranslate2==4.8.4
 av==19.0.2
-pyenchant==3.3.0
+pyenchant==3.3.0; sys_platform == "win32"
+mcp==2.3.0

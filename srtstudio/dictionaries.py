@@ -63,6 +63,8 @@ def open_dictionary(base):
     from spylls.hunspell import Dictionary
     dictionary = Dictionary.from_files(str(base))
     dictionary.entry_count = len(dictionary.dic.words)
+    if not dictionary.entry_count:
+        raise ValueError("Dictionary has no word records")
     return dictionary
 
 

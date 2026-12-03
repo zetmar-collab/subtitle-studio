@@ -1,3 +1,4 @@
+import os
 from core.projects.model import Segment
 from ui.window import Window, timecode, parse_time
 
@@ -60,7 +61,8 @@ def test_timecodes():
 
 def test_offscreen_can_render_real_fonts(app):
     from PySide6.QtGui import QFontDatabase
-    assert 'Arial' in QFontDatabase.families()
+    # Linux has no Arial by default; fontconfig substitutes it with an installed family.
+    assert ('Arial' in QFontDatabase.families()) if os.name == 'nt' else QFontDatabase.families()
 
 
 def test_background_job_delivers_result(app):
@@ -95,3 +97,15 @@ def test_gui_worker_pipeline(app,tmp_path,monkeypatch):
     assert errors == []
     assert target.exists()
     w.dirty = False; w.close()
+
+
+def test_missing_project_font_survives_style_edit(app, monkeypatch):
+    monkeypatch.setattr(Window, 'recover', lambda self: None)
+    window = Window()
+    window.project.tracks[0].style.font = 'Font That Is Not Installed'
+    window.refresh()
+    assert window.font_combo.currentText() == 'Font That Is Not Installed'
+    window.size.setValue(window.size.value() + 1)
+    assert window.track().style.font == 'Font That Is Not Installed'
+    window.dirty = False
+    window.close()

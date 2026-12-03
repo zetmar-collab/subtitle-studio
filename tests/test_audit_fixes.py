@@ -1,4 +1,5 @@
 import copy
+import os
 from pathlib import Path
 import pytest
 from core.projects.model import Project, Segment, Logo, Style, save, load
@@ -104,7 +105,7 @@ def test_audio_tools_share_local_exe_lookup(monkeypatch,tmp_path):
     monkeypatch.setattr(sys,'frozen',True,raising=False)
     monkeypatch.setattr(sys,'executable',str(tmp_path/'SubtitleStudio.exe'))
     for name in ('ffmpeg','ffprobe'):
-        target=tmp_path/(name+'.exe');target.write_bytes(b'not executed')
+        target=tmp_path/(name+('.exe' if os.name=='nt' else ''));target.write_bytes(b'not executed')
         assert binary(name) == speech_binary(name) == str(target)
 
 

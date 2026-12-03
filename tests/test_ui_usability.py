@@ -1,4 +1,5 @@
 """Regression checks for the shared desktop interface and export choices."""
+import os
 from pathlib import Path
 import pytest
 from PySide6.QtCore import QSettings, QCoreApplication, QEvent
@@ -200,7 +201,7 @@ def test_missing_file_or_failed_player_has_recovery_message(host, monkeypatch, t
     assert not launches and 'folder' in warnings[-1]
     target.write_bytes(b'video')
     assert not play_video(host.editor, target, host.editor.tr_text)
-    assert len(launches) == 1 and 'Windows' in warnings[-1]
+    assert len(launches) == 1 and ('Windows' if os.name == 'nt' else 'system') in warnings[-1]
 
 
 def test_help_from_transcription_shortcuts_and_offline_navigation(host, app):

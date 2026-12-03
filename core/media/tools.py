@@ -16,7 +16,9 @@ def binary(name):
         candidates.append(Path(getattr(sys, '_MEIPASS', folder/'_internal'))/'bin'/filename)
     found = next((str(path) for path in candidates if path.is_file()), None) or shutil.which(name)
     if not found:
-        raise ValueError(f'Brak {name}. Dodaj ffmpeg.exe i ffprobe.exe obok aplikacji lub do PATH.')
+        hint = ('Dodaj ffmpeg.exe i ffprobe.exe obok aplikacji lub do PATH.' if os.name == 'nt'
+                else 'Zainstaluj pakiet FFmpeg, np.: sudo apt install ffmpeg')
+        raise ValueError(f'Brak {name}. {hint}')
     return found
 
 

@@ -1,4 +1,5 @@
 """Offer playback without blocking render cleanup or starting another job."""
+import os
 from pathlib import Path
 from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices
@@ -13,9 +14,10 @@ def play_video(parent, target, translate):
                                       'The file was moved or deleted. Check the export folder.'))
         return False
     if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
+        system = ('Windows', 'Windows') if os.name == 'nt' else ('systemu', 'system')
         QMessageBox.warning(parent, translate('Nie można odtworzyć filmu', 'Cannot play video'),
-                            translate('Wybierz domyślny odtwarzacz filmów w ustawieniach Windows i spróbuj ponownie.',
-                                      'Choose a default video player in Windows settings and try again.'))
+                            translate(f'Wybierz domyślny odtwarzacz filmów w ustawieniach {system[0]} i spróbuj ponownie.',
+                                      f'Choose a default video player in {system[1]} settings and try again.'))
         return False
     return True
 

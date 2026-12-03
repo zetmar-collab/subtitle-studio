@@ -5,7 +5,8 @@ import sys
 def report_unhandled(kind, value, trace):
     import traceback
     from pathlib import Path
-    folder = Path(os.environ.get('LOCALAPPDATA',str(Path.home())))/'SubtitleStudio'
+    from srtstudio.paths import local_data_root
+    folder = local_data_root()/'SubtitleStudio'
     folder.mkdir(parents=True,exist_ok=True)
     # Trace locations help diagnose startup without recording exception values
     # that might contain subtitle text or other imported private data.
@@ -19,7 +20,14 @@ sys.excepthook = report_unhandled
 if __name__ == '__main__':
     import multiprocessing
     multiprocessing.freeze_support()
-    if '--ollama-correct' in sys.argv:
+    if '--mcp' in sys.argv or (getattr(sys,'frozen',False) and 'mcp' in os.path.basename(sys.executable).lower()):
+        from core.mcp_server import main
+        main([arg for arg in sys.argv[1:] if arg != '--mcp'])
+    elif '--automation-worker' in sys.argv:
+        os.environ['QT_QPA_PLATFORM']='offscreen'
+        from core.automation_worker import main
+        main(sys.argv[2:])
+    elif '--ollama-correct' in sys.argv:
         from core.ai.ollama import main
         main(sys.argv[2:])
     elif '--slideshow' in sys.argv:
@@ -52,8 +60,15 @@ if __name__ == '__main__':
         initialize_fonts()
         app.setApplicationName('Subtitle Studio')
         app.setOrganizationName('LocalTools')
+        # Lets Linux desktops match the window with subtitle-studio.desktop.
+        app.setDesktopFileName('subtitle-studio')
         if '--integration-smoke' in sys.argv or '--smoke-test' in sys.argv:
             app.setOrganizationName('LocalToolsSmoke')
+            from ui.window import Window
+            Window.recover = lambda self: None
+        if '--automation' in sys.argv:
+            # An AI-created window starts empty; existing recovery remains available
+            # when opening the application normally.
             from ui.window import Window
             Window.recover = lambda self: None
         from pathlib import Path
@@ -62,6 +77,9 @@ if __name__ == '__main__':
         workspace = Workspace()
         window = workspace.editor
         workspace.show()
+        if '--automation' in sys.argv:
+            index = sys.argv.index('--automation')
+            workspace.automation.start(sys.argv[index+1],sys.argv[index+2])
         if '--integration-smoke' in sys.argv:
             from ui.integration_smoke import run
             run(workspace, sys.argv[2:])
