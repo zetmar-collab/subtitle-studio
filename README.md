@@ -1,5 +1,27 @@
 # Subtitle Studio — lokalny edytor napisów i logo
 
+## Linux
+
+Uruchamianie ze źródeł (sprawdzone środowisko: glibc 2.39, Python 3.12, sesja X11). Wymagane pakiety systemowe, na Ubuntu:
+
+```bash
+sudo apt install python3.12 python3-venv ffmpeg libxcb-cursor0
+```
+
+Instalacja zależności do `.venv-linux` i dodanie skrótu w menu aplikacji:
+
+```bash
+./install-linux.sh
+```
+
+Start programu:
+
+```bash
+./run-linux.sh
+```
+
+Dane aplikacji trafiają do `~/.local/share/Szept` i `~/.local/share/SubtitleStudio` (lub pod `XDG_DATA_HOME`). Zależności Linuxa są przypięte w `requirements-lock-linux.txt`. Instalatory z wydań są tylko dla Windows.
+
 ## Wersja 0.8.0
 
 - **Banery**: ozdobny tekst na kolorowym tle, własne wymiary, pozycja, czas,

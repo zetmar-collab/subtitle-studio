@@ -485,8 +485,8 @@ class Window(QMainWindow):
 
     def about(self):
         QMessageBox.information(self,f'Subtitle Studio {VERSION}',self.tr_text(
-            'Lokalny edytor napisów i logo.\nPołączona aplikacja: GPL-3.0-or-later. PySide6 / Qt: LGPL v3.\nQt Multimedia korzysta z bibliotek FFmpeg (LGPL v2.1+).\nZewnętrzne ffmpeg.exe i ffprobe.exe nie są dołączone.\nPełne licencje: folder licenses i THIRD_PARTY.md.\nZakres implementacji: docs/STATUS.md.',
-            'Local subtitle and logo editor.\nCombined application: GPL-3.0-or-later. PySide6 / Qt: LGPL v3.\nQt Multimedia uses FFmpeg libraries (LGPL v2.1+).\nExternal ffmpeg.exe and ffprobe.exe are not bundled.\nFull licenses: licenses folder and THIRD_PARTY.md.\nImplemented scope: docs/STATUS.md.'))
+            'Lokalny edytor napisów i logo.\nPołączona aplikacja: GPL-3.0-or-later. PySide6 / Qt: LGPL v3.\nQt Multimedia korzysta z bibliotek FFmpeg (LGPL v2.1+).\nZewnętrzne programy ffmpeg i ffprobe nie są dołączone.\nPełne licencje: folder licenses i THIRD_PARTY.md.\nZakres implementacji: docs/STATUS.md.',
+            'Local subtitle and logo editor.\nCombined application: GPL-3.0-or-later. PySide6 / Qt: LGPL v3.\nQt Multimedia uses FFmpeg libraries (LGPL v2.1+).\nExternal ffmpeg and ffprobe are not bundled.\nFull licenses: licenses folder and THIRD_PARTY.md.\nImplemented scope: docs/STATUS.md.'))
 
     def track(self):
         return self.project.tracks[min(self.active_track, len(self.project.tracks)-1)]
@@ -676,6 +676,10 @@ class Window(QMainWindow):
             self.preview.update()
             return
         s = self.track().style
+        # A project may name a font this system lacks (Arial on Linux). Keep the name,
+        # otherwise the list stays on another font and the next style edit saves that one.
+        if self.font_combo.findText(s.font) < 0:
+            self.font_combo.addItem(s.font)
         self.font_combo.setCurrentText(s.font); self.size.setValue(s.size); self.bold.setChecked(s.bold)
         self.color.set_color(s.color); self.background.set_color(s.background); self.stroke.setValue(s.stroke)
         self.outline_color.set_color(s.outline); self.active_color.set_color(s.active_color)

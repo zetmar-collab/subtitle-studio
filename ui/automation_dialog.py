@@ -1,5 +1,7 @@
 """Opt-in local AI connection and progress, without editing client settings."""
 import json
+import os
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -88,8 +90,9 @@ class AutomationDialog(QDialog):
             command, args = self.command()
             args += ['--connect',controller.endpoint]
             config = json.dumps({'mcpServers':{'subtitle-studio':{'command':command,'args':args}}},indent=2,ensure_ascii=False)
-            config += '\n\nCodex CLI:\n'+subprocess.list2cmdline(['codex','mcp','add','subtitle-studio','--',command,*args])
-            config += '\n\nClaude Code:\n'+subprocess.list2cmdline(['claude','mcp','add','--transport','stdio','subtitle-studio','--',command,*args])
+            join = subprocess.list2cmdline if os.name=='nt' else shlex.join
+            config += '\n\nCodex CLI:\n'+join(['codex','mcp','add','subtitle-studio','--',command,*args])
+            config += '\n\nClaude Code:\n'+join(['claude','mcp','add','--transport','stdio','subtitle-studio','--',command,*args])
         self.status.setText(text)
         if self.config.toPlainText()!=config:
             self.config.setPlainText(config)

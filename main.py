@@ -5,7 +5,8 @@ import sys
 def report_unhandled(kind, value, trace):
     import traceback
     from pathlib import Path
-    folder = Path(os.environ.get('LOCALAPPDATA',str(Path.home())))/'SubtitleStudio'
+    from srtstudio.paths import local_data_root
+    folder = local_data_root()/'SubtitleStudio'
     folder.mkdir(parents=True,exist_ok=True)
     # Trace locations help diagnose startup without recording exception values
     # that might contain subtitle text or other imported private data.
@@ -59,6 +60,8 @@ if __name__ == '__main__':
         initialize_fonts()
         app.setApplicationName('Subtitle Studio')
         app.setOrganizationName('LocalTools')
+        # Lets Linux desktops match the window with subtitle-studio.desktop.
+        app.setDesktopFileName('subtitle-studio')
         if '--integration-smoke' in sys.argv or '--smoke-test' in sys.argv:
             app.setOrganizationName('LocalToolsSmoke')
             from ui.window import Window
